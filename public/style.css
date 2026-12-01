@@ -53,3 +53,9 @@
 
 .choice[data-grade=correct] {background: #eaf8f0; border-color: #227559;}
 .play .scene + p { white-space: pre-line; }
+
+.news-card { margin: 1.25rem 0; padding: 1.2rem; border: 3px solid #2464ac; border-radius: 12px; background: #eff8ff; color: #152956; }
+.news-card.consultation { background: #fff7dd; border-color: #b18426; }
+.news-card h2 { margin: 1.25rem auto .8rem; text-align: center; word-break: keep-all; }
+.news-card img { display: block; max-width: 45%; width: auto; height: 68px; object-fit: contain; margin: auto; }
+button[id^="activity"] { display: block; width: 100%; margin: .7rem 0; }

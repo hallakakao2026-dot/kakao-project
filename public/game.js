@@ -1,5 +1,6 @@
 import { departments, guide } from './content.js'
-import { quizRates, summary, fitResult, drawRadar, saveCard } from './results.js'
+import { quizRates, summary, saveCard } from './results.js'
+import { newsOptions } from './news.js'
 import { showEvents, showBooths } from './events.js'
 
 const root = document.querySelector('#app')
@@ -35,8 +36,11 @@ function selectDept(){
   root.querySelectorAll('.dept').forEach(b=>b.onclick=()=>{dept=departments.find(d=>d.id===b.dataset.id);restart()});on('back',namePage)
 }
 let roundChoices = []
+let selectedNews, newsPage = 0
 function restart() {
   index = 0
+  selectedNews = null
+  newsPage = 0
   answers = {}
   roundChoices = dept.questions.map(question => {
     const choices = [...question.choices]
@@ -94,25 +98,40 @@ function play(){
   on('prev',e=>{if(!e.currentTarget.isConnected||e.detail>1)return;if(index){index--;play()}else intro()})
   on('next', e => {
     if (!e.currentTarget.isConnected || e.detail > 1 || !answers[q.id]) return
-    if (index === dept.questions.length-1) result()
+    if (index === dept.questions.length-1) chooseActivity()
     else { index++; play() }
   })
   sync()
 }
+function chooseActivity() {
+  const options = newsOptions(dept)
+  if (!options.length) return result()
+  view('<section class="panel inner"><p>'+escape(dept.name)+'</p><h1>어떤 활동을 해보고 싶어?</h1>'+options.map((item,i)=>button('activity'+i,escape(item.activity))).join('')+'</section>')
+  options.forEach((item,i)=>on('activity'+i,()=>{selectedNews=item;newsPage=0;result()}))
+}
+
+function renderNews() {
+  const slot = document.querySelector('#news')
+  const second = newsPage === 1
+  slot.className = 'news-card' + (second ? ' consultation' : '')
+  slot.innerHTML = '<div class="topline"><strong>'+(second?'선배에게 물어볼 질문':'내가 해보고 싶은 활동')+'</strong><span>'+(second?'02':'01')+' / 02</span></div><h2>'+escape(second?selectedNews.question:selectedNews.activity)+'</h2><img alt="" src="'+escape(second?guide.portrait:selectedNews.image)+'"><div class="nav">'+(second?button('previousCard','이전 카드')+button('newsBooth','상담 부스 보기',true):button('nextCard','다음 카드 →',true))+'</div>'
+  if (second) {
+    on('previousCard',()=>{newsPage=0;renderNews();document.querySelector('#nextCard').focus()})
+    on('newsBooth',()=>showBooths(root,dept,result,answers))
+  } else on('nextCard',()=>{newsPage=1;renderNews();document.querySelector('#previousCard').focus()})
+}
 function result(){
   const rows=summary(dept,answers)
-  const fit = dept.status === 'final' && fitResult(dept, answers)
-  const radar = fit ? '<h2>적합도 '+fit.percent.toLocaleString('ko-KR', {maximumFractionDigits: 1})+'점</h2><canvas id="radar" aria-hidden="true" width="320" height="320" style="display:block;max-width:100%;height:auto;margin:auto"></canvas><ol>'+fit.axes.map(axis=>'<li>'+escape(axis.label)+' · '+axis.score+'/5점</li>').join('')+'</ol>' : ''
   const chart = dept.status === 'final' ? '<h2>이번 퀴즈 결과</h2>' + quizRates(dept, answers).map(rate =>
     '<label class="rate">'+rate.label+'률 '+rate.count+'/'+dept.questions.length+' ('+rate.percent+'%) <progress max="100" value="'+rate.percent+'"></progress></label>'
   ).join('') : ''
-  view('<section class="panel inner"><img class="banner" src="./assets/complete.webp" alt=""><p class="eyebrow">'+status()+'</p><h1>'+escape(nickname)+'님의 체험 기록</h1><p><strong>'+escape(dept.name)+'</strong></p>'+dialog('끝까지 함께해 줘서 고마워! 네가 고른 답을 돌아볼까?')+radar+chart+'<h2>나의 선택 내역</h2><ol class="resultlist">'+rows.map(r=>'<li><strong>'+escape(r.title)+'</strong>'+escape(r.text)+'</li>').join('')+'</ol><div class="sheet">'+button('save','결과 이미지 저장',true)+button('again','다시 체험')+button('other','다른 학과 선택')+button('booth','직접 상담해 보기')+'</div><div id="notice" role="status"></div></section>')
-  if (fit) drawRadar(document.querySelector('#radar').getContext('2d'), fit.axes, 0, 0, 320)
+  view('<section class="panel inner"><img class="banner" src="./assets/complete.webp" alt=""><p class="eyebrow">'+status()+'</p><h1>'+escape(nickname)+'님의 체험 기록</h1><p><strong>'+escape(dept.name)+'</strong></p>'+dialog('끝까지 함께해 줘서 고마워! 네가 고른 답을 돌아볼까?')+(selectedNews?'<section id="news" aria-label="체험 카드뉴스"></section>':'')+chart+'<h2>나의 선택 내역</h2><ol class="resultlist">'+rows.map(r=>'<li><strong>'+escape(r.title)+'</strong>'+escape(r.text)+'</li>').join('')+'</ol><div class="sheet">'+button('save','결과 이미지 저장',true)+button('again','다시 체험')+button('other','다른 학과 선택')+button('booth','직접 상담해 보기')+'</div><div id="notice" role="status"></div></section>')
+  if (selectedNews) renderNews()
   on('again',restart);on('other',selectDept);on('booth',()=>showBooths(root,dept,result,answers))
   on('save',async e=>{
     const btn=e.currentTarget,notice=document.querySelector('#notice')
     btn.disabled=true;notice.textContent='이미지 저장 중…'
-    try{const card=await saveCard(nickname,dept,answers);if(!btn.isConnected){URL.revokeObjectURL(card.url);return}if(png)URL.revokeObjectURL(png);png=card.url;const link=document.createElement('a');link.href=png;link.download=card.filename;link.click();link.removeAttribute('download');link.target='_blank';link.rel='noopener';link.textContent='결과 이미지 열어 저장하기';notice.replaceChildren(link)}
+    try{const card=await saveCard(nickname,dept,answers,selectedNews);if(!btn.isConnected){URL.revokeObjectURL(card.url);return}if(png)URL.revokeObjectURL(png);png=card.url;const link=document.createElement('a');link.href=png;link.download=card.filename;link.click();link.removeAttribute('download');link.target='_blank';link.rel='noopener';link.textContent='결과 이미지 열어 저장하기';notice.replaceChildren(link)}
     catch{notice.textContent='이미지를 저장하지 못했어요. 다시 시도해 주세요.'}finally{btn.disabled=false}
   })
 }
