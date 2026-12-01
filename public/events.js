@@ -1,3 +1,4 @@
+import { screen } from './navigation.js'
 import { events, booths, departments } from './content.js';
 
 function element(tag, text, className) {
@@ -66,6 +67,7 @@ export function showEvents(root, back) {
   let month = '';
   const available = [...events].sort(byDate);
   function showList() {
+    screen(1, showList);
     const body = page(root, '오프라인 체험 일정', '시작 화면으로', back);
     const label = element('label', '행사 월');
     const filter = element('select');
@@ -95,6 +97,7 @@ export function showEvents(root, back) {
   }
 
   function showDetail(item) {
+    screen(2, () => showDetail(item));
     const body = page(root, item.name, '행사 목록으로', showList);
     const related = departments.filter(dept => item.departmentIds?.includes(dept.id));
     body.append(details([
