@@ -34,7 +34,22 @@ function selectDept(){
   view('<section class="panel inner"><img class="banner" src="./assets/paths.webp" alt=""><h1>학과 선택</h1><p>'+escape(nickname)+'님, 어떤 학과를 체험해 볼까요?</p><div class="grid">'+departments.map(d=>'<button class="dept" data-id="'+escape(d.id)+'" '+(d.status==='unavailable'?'disabled':'')+'><img class="dept-icon" src="'+escape(d.icon)+'" alt="">'+escape(d.name)+(d.status==='unavailable'?' · 콘텐츠 준비 중':'')+'</button>').join('')+'</div><div class="nav">'+button('back','이전')+'</div></section>')
   root.querySelectorAll('.dept').forEach(b=>b.onclick=()=>{dept=departments.find(d=>d.id===b.dataset.id);restart()});on('back',namePage)
 }
-function restart(){index=0;answers={};intro()}
+let roundChoices = []
+function restart() {
+  index = 0
+  answers = {}
+  roundChoices = dept.questions.map(question => {
+    const choices = [...question.choices]
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      const swap = choices[i]
+      choices[i] = choices[j]
+      choices[j] = swap
+    }
+    return choices
+  })
+  intro()
+}
 const status=()=>dept.status==='demo'?'시연용 임시 콘텐츠':'학과 체험'
 function intro(){
   view('<section class="window inner"><div class="windowbar">'+status()+'</div><img class="scene" src="'+escape(dept.background)+'" alt="가상 캠퍼스"><div class="panelbody"><h1>'+escape(dept.name)+'</h1>'+dialog(dept.intro,dept.portrait)+'<div class="nav">'+button('back','학과 선택')+button('go','체험 시작',true)+'</div></div></section>')
@@ -42,7 +57,7 @@ function intro(){
 }
 function play(){
   const q=dept.questions[index]
-  view('<section class="panel"><div class="topline"><strong>'+escape(dept.name)+'</strong><span class="chip">'+(index+1)+' / '+dept.questions.length+'</span></div><p class="eyebrow">'+status()+'</p><h1>'+escape(q.title)+'</h1><div class="play"><div><img class="scene" src="'+escape(q.background)+'" alt=""><p>'+escape(q.scene)+'</p>'+dialog(q.lesson,q.portrait)+'<small>활동 주제 · '+escape(q.course)+'</small></div><div><h2>'+escape(q.prompt)+'</h2>'+q.choices.map((c,i)=>'<button class="choice" aria-pressed="false" data-id="'+escape(c.id)+'">'+String(i+1).padStart(2,'0')+' &nbsp; '+escape(c.text)+'</button>').join('')+'<div id="response" aria-live="polite"></div><div class="nav">'+button('prev','이전')+button('next',index === dept.questions.length-1 ? '결과 보기' : '다음 문항',true)+'</div></div></div></section>')
+  view('<section class="panel"><div class="topline"><strong>'+escape(dept.name)+'</strong><span class="chip">'+(index+1)+' / '+dept.questions.length+'</span></div><p class="eyebrow">'+status()+'</p><h1>'+escape(q.title)+'</h1><div class="play"><div><img class="scene" src="'+escape(q.background)+'" alt=""><p>'+escape(q.scene)+'</p>'+dialog(q.lesson,q.portrait)+'<small>활동 주제 · '+escape(q.course)+'</small></div><div><h2>'+escape(q.prompt)+'</h2>'+roundChoices[index].map((c,i)=>'<button class="choice" aria-pressed="false" data-id="'+escape(c.id)+'">'+String(i+1).padStart(2,'0')+' &nbsp; '+escape(c.text)+'</button>').join('')+'<div id="response" aria-live="polite"></div><div class="nav">'+button('prev','이전')+button('next',index === dept.questions.length-1 ? '결과 보기' : '다음 문항',true)+'</div></div></div></section>')
   function sync(){
     const selected=q.choices.find(c=>c.id===answers[q.id])
     root.querySelectorAll('.choice').forEach(button => {
