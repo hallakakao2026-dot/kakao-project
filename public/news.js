@@ -1,4 +1,4 @@
-// Each activity links to the illustration for the corresponding quiz question.
+// Activity illustrations use stable department and topic IDs.
 const activities = {
   infrastructure: [
     ['bim','3D 건물에서 배관 충돌 찾기','한라대에서는 BIM으로 어떤 건물을 설계해요?'],
@@ -37,6 +37,6 @@ const activities = {
 export function newsOptions(dept) {
   return (activities[dept.id] || []).flatMap(([id, activity, question]) => {
     const topic = dept.questions.find(q => q.id === id)
-    return topic ? [{activity, question, image: topic.background}] : []
+    return topic ? [{activity, question, image: `./assets/activity-${dept.id}-${id}.webp`}] : []
   })
 }
