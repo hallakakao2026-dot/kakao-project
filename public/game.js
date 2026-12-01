@@ -129,7 +129,7 @@ function renderNews() {
   const slot = document.querySelector('#news')
   const second = newsPage === 1
   slot.className = 'news-card' + (second ? ' consultation' : '')
-  slot.innerHTML = '<div class="topline"><strong>'+(second?'선배에게 물어볼 질문':'내가 해보고 싶은 활동')+'</strong><span>'+(second?'02':'01')+' / 02</span></div><h2>'+escape(second?selectedNews.question:selectedNews.activity)+'</h2><img alt="" src="'+escape(second?guide.portrait:selectedNews.image)+'"><div class="nav">'+(second?button('previousCard','이전 카드')+button('newsBooth','상담 부스 보기',true):button('nextCard','다음 카드 →',true))+'</div>'
+  slot.innerHTML = '<div class="topline"><strong>'+(second?'선배에게 물어볼 질문':'내가 해보고 싶은 활동')+'</strong><span>'+(second?'02':'01')+' / 02</span></div><h2>'+escape(second?selectedNews.question:selectedNews.activity)+'</h2><img alt="" src="'+escape(second?selectedNews.consultImage:selectedNews.image)+'"><div class="nav">'+(second?button('previousCard','이전 카드')+button('newsBooth','상담 부스 보기',true):button('nextCard','다음 카드 →',true))+'</div>'
   if (second) {
     on('previousCard',()=>{newsPage=0;screen(resultLevel(),()=>{newsPage=0;result()});renderNews();document.querySelector('#nextCard').focus()})
     on('newsBooth',openBooth)

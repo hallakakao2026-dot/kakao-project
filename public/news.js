@@ -37,6 +37,6 @@ const activities = {
 export function newsOptions(dept) {
   return (activities[dept.id] || []).flatMap(([id, activity, question]) => {
     const topic = dept.questions.find(q => q.id === id)
-    return topic ? [{activity, question, image: `./assets/activity-${dept.id}-${id}.webp`}] : []
+    return topic ? [{activity, question, consultImage: `./assets/consult-${dept.id}.webp`, image: `./assets/activity-${dept.id}-${id}.webp`}] : []
   })
 }

@@ -68,7 +68,7 @@ export async function saveCard(nickname, dept, answers, news) {
   if (news) {
     for (const [label, text, src, color] of [
       ['01 / 02   내가 해보고 싶은 활동', news.activity, news.image, '#edf6ff'],
-      ['02 / 02   선배에게 물어볼 질문', news.question, dept.portrait, '#fff6dc'],
+      ['02 / 02   선배에게 물어볼 질문', news.question, news.consultImage, '#fff6dc'],
     ]) {
       const image = new Image()
       image.src = src
