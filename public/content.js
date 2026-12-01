@@ -1,5 +1,6 @@
+import { quizzes } from './department-quizzes.mjs';
 // Display names are planning labels. IDs are stable references used in answers and booths.
-export const CONTENT_VERSION = 'campus-demo-1';
+export const CONTENT_VERSION = 'campus-quiz-2';
 export const guide = { name: '지우', portrait: './assets/jiwoo.png' };
 
 const catalog = [
@@ -71,6 +72,8 @@ function fireQuestion(id, title, scene, lesson, prompt, options, recommended) {
 }
 
 export const finalContent = {
+  ...Object.fromEntries(Object.entries(quizzes).map(([id, questions]) =>
+    [id, questions.map(q => ({ ...q, portrait: guide.portrait }))])),
   'fire-safety': [
     fireQuestion('triangle', '불이 타는 세 가지 조건',
       '전시판의 삼각형에는 나무, 공기, 열을 나타내는 그림이 있어.',
@@ -104,10 +107,18 @@ export const finalContent = {
        ['wall', '벽', '벽은 대피할 통로가 아니야. 뒤쪽에 대피할 문이 있는지 확인하는 게 중요해.']], 'door'),
   ],
 };
-export const finalIntros = { 'fire-safety': '오늘은 연소의 원리부터 대피로와 진로까지, 네 가지 소방안전 퀴즈를 함께 풀어 보자!' };
+export const finalIntros = {
+  'open-major': '무엇을 배울지 고민될 때 어디서 시작할까? 네 가지 캠퍼스 장면에서 함께 길을 찾아보자!',
+  infrastructure: '열차가 건너는 다리부터 집까지 물을 보내는 수도관까지, 도시를 움직이는 네 가지 문제를 살펴보자!',
+  tourism: '원주역에서 여행을 시작해 보자! 오늘은 여행 기획자가 되어 축제와 여행객을 위한 일정을 생각해 볼 거야.',
+  mobility: '자동차가 주변을 감지하고 에너지를 관리하는 방법을 네 가지 상황에서 찾아보자!',
+  welfare: '복지관과 학교에서 만난 사람들의 이야기를 듣고, 어떤 도움을 함께 찾을 수 있을지 생각해 보자!',
+  police: '축제 안전 계획부터 예방 활동 평가까지, 자료와 원칙을 바탕으로 판단해 보자!',
+  rail: '모의 운전실에 온 걸 환영해! 상태판과 무전, 모형 열차와 신호에서 필요한 정보를 찾아보자.',
+  'fire-safety': '오늘은 연소의 원리부터 대피로와 진로까지, 네 가지 소방안전 퀴즈를 함께 풀어 보자!' };
 
 // Set each department independently to 'final' when approved questions are ready.
-export const contentMode = Object.fromEntries(catalog.map(([id]) => [id, id === 'fire-safety' ? 'final' : 'demo']));
+export const contentMode = Object.fromEntries(catalog.map(([id]) => [id, 'final']));
 
 export const departments = catalog.map(([id, name, activity, card]) => {
   const mode = contentMode[id];
