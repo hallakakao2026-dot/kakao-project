@@ -77,6 +77,8 @@ const scoring = {
     access: { axis: '접근성 개선', scores: { a: 1, b: 0, c: 5 } },
     adapt: { axis: '관계 형성 지원', scores: { a: 1, b: 5, c: 2 } },
     goals: { axis: '공동 목표 설정', scores: { a: 5, b: 1, c: 1 } },
+    universal: { axis: '포용적 설계', scores: { a: 5, b: 0, c: 0 } },
+    community: { axis: '지역 돌봄 연계', scores: { a: 0, b: 5, c: 1 } },
   },
   'open-major': {
     explore: { axis: '전공 탐색', scores: { a: 5, b: 1, c: 0 } },
@@ -91,36 +93,48 @@ const scoring = {
     compare: { axis: '자료 비교', scores: { a: 5, b: 1, c: 0 } },
     law: { axis: '법 원칙 적용', scores: { a: 1, b: 5, c: 1 } },
     evaluate: { axis: '효과 평가', scores: { a: 5, b: 1, c: 2 } },
+    school: { axis: '보행 위험 판단', scores: { a: 5, b: 1, c: 0 } },
+    cpted: { axis: '환경 개선 판단', scores: { a: 1, b: 5, c: 0 } },
   },
   'mobility': {
     lidar: { axis: '센서 원리 이해', scores: { a: 5, b: 0, c: 1 } },
     regen: { axis: '에너지 전환 이해', scores: { a: 5, b: 1, c: 0 } },
     thermal: { axis: '온도 관리 이해', scores: { a: 5, b: 1, c: 0 } },
     v2x: { axis: '교통 정보 활용', scores: { a: 5, b: 2, c: 1 } },
+    uam: { axis: '이착륙 방식 이해', scores: { a: 5, b: 1, c: 0 } },
+    lightweight: { axis: '소재 선택 판단', scores: { a: 5, b: 0, c: 0 } },
   },
   'infrastructure': {
     bridge: { axis: '구조 안전 판단', scores: { a: 5, b: 1, c: 0 } },
     traffic: { axis: '교통망 계획', scores: { a: 2, b: 0, c: 5 } },
     survey: { axis: '측량 기술 선택', scores: { a: 5, b: 1, c: 2 } },
     water: { axis: '시설 상태 진단', scores: { a: 5, b: 1, c: 2 } },
+    bim: { axis: '설계 충돌 검토', scores: { a: 5, b: 0, c: 1 } },
+    reservoir: { axis: '침수 예방 이해', scores: { a: 5, b: 1, c: 0 } },
   },
   'tourism': {
     festival: { axis: '지역 자원 기획', scores: { a: 2, b: 5, c: 0 } },
     travelers: { axis: '여행 수요 분석', scores: { a: 5, b: 3, c: 1 } },
     trail: { axis: '생태 보전', scores: { a: 5, b: 1, c: 0 } },
     rain: { axis: '서비스 대응', scores: { a: 1, b: 5, c: 2 } },
+    space: { axis: '방문 경험 기획', scores: { a: 1, b: 5, c: 2 } },
+    accessibility: { axis: '관광 동선 설계', scores: { a: 5, b: 0, c: 0 } },
   },
   'rail': {
     departure: { axis: '출발 조건 점검', scores: { a: 1, b: 5, c: 0 } },
     radio: { axis: '통신 내용 확인', scores: { a: 1, b: 2, c: 5 } },
     shared: { axis: '운행 조정', scores: { a: 5, b: 2, c: 0 } },
     signal: { axis: '신호 정보 이해', scores: { a: 1, b: 0, c: 5 } },
+    braking: { axis: '제동 시점 판단', scores: { a: 1, b: 5, c: 0 } },
+    ats: { axis: '비상 상황 보고', scores: { a: 5, b: 0, c: 0 } },
   },
   'fire-safety': {
     triangle: { axis: '연소 원리 이해', scores: { o: 5, x: 0 } },
     pan: { axis: '소화 원리 적용', scores: { fuel: 1, oxygen: 5, heat: 2, power: 0 } },
     careers: { axis: '진로 이해', scores: { officer: 1, manager: 1, institute: 2, gamer: 5 } },
     exit: { axis: '대피 경로 판단', scores: { fire: 0, door: 5, window: 2, wall: 1 } },
+    cooling: { axis: '열전달 이해', scores: { a: 5, b: 0, c: 0 } },
+    descender: { axis: '피난 장비 식별', scores: { a: 0, b: 5, c: 0 } },
   },
 };
 
@@ -158,17 +172,21 @@ export const finalContent = {
        ['door', '탈출할 문', '대피할 문을 등지고 있으면 상황이 위험해질 때 불을 지나지 않고 바로 빠져나갈 수 있어.'],
        ['window', '창문', '창문이 안전한 출구라는 보장은 없어. 밖으로 대피할 수 있는 문을 기준으로 서야 해.'],
        ['wall', '벽', '벽은 대피할 통로가 아니야. 뒤쪽에 대피할 문이 있는지 확인하는 게 중요해.']], 'door'),
+    fireQuestion("cooling", "냉각소화 원리", "훈련 영상 속 나무 모닥불에 물을 뿌리자 온도계의 눈금이 내려가.", "연소가 지속되려면 타는 물질의 온도가 충분히 높아야 해.", "모닥불에 물을 뿌려 불을 끄는 것은 불이 타는 데 필요한 무엇을 빼앗는 걸까?",
+      [["a", "뜨거운 열", "물이 데워지고 수증기로 변하면서 열을 흡수해. 타는 물질의 온도를 낮춰 불을 끄는 원리를 냉각소화라고 해."], ["b", "흙먼지", "흙먼지는 연소의 세 요소에 포함되지 않아. 온도계의 변화를 떠올려 봐."], ["c", "바람 소리", "바람 소리는 온도가 내려가는 현상을 설명하지 못해. 물이 흡수하는 것은 열이야."]], "a"),
+    fireQuestion("descender", "피난 기구 활용", "소방안전체험관에 속도를 조절하며 줄이 풀리는 피난 장치가 전시되어 있어.", "피난 기구마다 사용 장소와 역할이 달라. 장치의 기능을 살펴봐.", "높은 층에서 계단으로 대피하기 어려울 때, 지정된 지지대에 설치해 창밖으로 천천히 내려오는 피난 기구는 무엇일까?",
+      [["a", "구명조끼", "구명조끼는 물에 뜨도록 돕는 장비야. 높은 곳에서 내려오는 장치는 완강기야."], ["b", "완강기", "완강기는 이용자의 체중에 따라 줄이 서서히 풀리도록 하강 속도를 조절하는 피난 기구야."], ["c", "소화전 호스", "소화전 호스는 물을 보내는 장비야. 사람의 하강 속도를 조절하지 못해."]], "b"),
   ],
 };
 export const finalIntros = {
-  'open-major': '무엇을 배울지 고민될 때 어디서 시작할까? 네 가지 캠퍼스 장면에서 함께 길을 찾아보자!',
-  infrastructure: '열차가 건너는 다리부터 집까지 물을 보내는 수도관까지, 도시를 움직이는 네 가지 문제를 살펴보자!',
+  'open-major': '무엇을 배울지 고민될 때 어디서 시작할까? 캠퍼스 장면에서 함께 길을 찾아보자!',
+  infrastructure: '열차가 건너는 다리부터 집까지 물을 보내는 수도관까지, 도시를 움직이는 문제를 살펴보자!',
   tourism: '원주역에서 여행을 시작해 보자! 오늘은 여행 기획자가 되어 축제와 여행객을 위한 일정을 생각해 볼 거야.',
-  mobility: '자동차가 주변을 감지하고 에너지를 관리하는 방법을 네 가지 상황에서 찾아보자!',
+  mobility: '자동차가 주변을 감지하고 에너지를 관리하는 방법을 여러 상황에서 찾아보자!',
   welfare: '복지관과 학교에서 만난 사람들의 이야기를 듣고, 어떤 도움을 함께 찾을 수 있을지 생각해 보자!',
   police: '축제 안전 계획부터 예방 활동 평가까지, 자료와 원칙을 바탕으로 판단해 보자!',
   rail: '모의 운전실에 온 걸 환영해! 상태판과 무전, 모형 열차와 신호에서 필요한 정보를 찾아보자.',
-  'fire-safety': '오늘은 연소의 원리부터 대피로와 진로까지, 네 가지 소방안전 퀴즈를 함께 풀어 보자!' };
+  'fire-safety': '오늘은 연소의 원리부터 대피로와 진로까지, 소방안전 퀴즈를 함께 풀어 보자!' };
 
 // Set each department independently to 'final' when approved questions are ready.
 export const contentMode = Object.fromEntries(catalog.map(([id]) => [id, 'final']));
