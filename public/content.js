@@ -71,6 +71,57 @@ function fireQuestion(id, title, scene, lesson, prompt, options, recommended) {
   };
 }
 
+const scoring = {
+  'welfare': {
+    support: { axis: '지원 연결', scores: { a: 1, b: 5, c: 2 } },
+    access: { axis: '접근성 개선', scores: { a: 1, b: 0, c: 5 } },
+    adapt: { axis: '관계 형성 지원', scores: { a: 1, b: 5, c: 2 } },
+    goals: { axis: '공동 목표 설정', scores: { a: 5, b: 1, c: 1 } },
+  },
+  'open-major': {
+    explore: { axis: '전공 탐색', scores: { a: 5, b: 1, c: 0 } },
+    combine: { axis: '융합 사고', scores: { a: 5, b: 0, c: 1 } },
+    plan: { axis: '학습 설계', scores: { a: 5, b: 0, c: 1 } },
+    mentor: { axis: '조언 활용', scores: { a: 5, b: 0, c: 2 } },
+  },
+  'police': {
+    festival: { axis: '인력 배치', scores: { a: 1, b: 5, c: 0 } },
+    compare: { axis: '자료 비교', scores: { a: 5, b: 1, c: 0 } },
+    law: { axis: '법 원칙 적용', scores: { a: 1, b: 5, c: 1 } },
+    evaluate: { axis: '효과 평가', scores: { a: 5, b: 1, c: 2 } },
+  },
+  'mobility': {
+    lidar: { axis: '센서 원리 이해', scores: { a: 5, b: 0, c: 1 } },
+    regen: { axis: '에너지 전환 이해', scores: { a: 5, b: 1, c: 0 } },
+    thermal: { axis: '온도 관리 이해', scores: { a: 5, b: 1, c: 0 } },
+    v2x: { axis: '교통 정보 활용', scores: { a: 5, b: 2, c: 1 } },
+  },
+  'infrastructure': {
+    bridge: { axis: '구조 안전 판단', scores: { a: 5, b: 1, c: 0 } },
+    traffic: { axis: '교통망 계획', scores: { a: 2, b: 0, c: 5 } },
+    survey: { axis: '측량 기술 선택', scores: { a: 5, b: 1, c: 2 } },
+    water: { axis: '시설 상태 진단', scores: { a: 5, b: 1, c: 2 } },
+  },
+  'tourism': {
+    festival: { axis: '지역 자원 기획', scores: { a: 2, b: 5, c: 0 } },
+    travelers: { axis: '여행 수요 분석', scores: { a: 5, b: 3, c: 1 } },
+    trail: { axis: '생태 보전', scores: { a: 5, b: 1, c: 0 } },
+    rain: { axis: '서비스 대응', scores: { a: 1, b: 5, c: 2 } },
+  },
+  'rail': {
+    departure: { axis: '출발 조건 점검', scores: { a: 1, b: 5, c: 0 } },
+    radio: { axis: '통신 내용 확인', scores: { a: 1, b: 2, c: 5 } },
+    shared: { axis: '운행 조정', scores: { a: 5, b: 2, c: 0 } },
+    signal: { axis: '신호 정보 이해', scores: { a: 1, b: 0, c: 5 } },
+  },
+  'fire-safety': {
+    triangle: { axis: '연소 원리 이해', scores: { o: 5, x: 0 } },
+    pan: { axis: '소화 원리 적용', scores: { fuel: 1, oxygen: 5, heat: 2, power: 0 } },
+    careers: { axis: '진로 이해', scores: { officer: 1, manager: 1, institute: 2, gamer: 5 } },
+    exit: { axis: '대피 경로 판단', scores: { fire: 0, door: 5, window: 2, wall: 1 } },
+  },
+};
+
 export const finalContent = {
   ...Object.fromEntries(Object.entries(quizzes).map(([id, questions]) =>
     [id, questions.map(q => ({ ...q, portrait: guide.portrait }))])),
@@ -124,6 +175,13 @@ export const departments = catalog.map(([id, name, activity, card]) => {
   const mode = contentMode[id];
   if (!['demo', 'final'].includes(mode)) throw new Error('알 수 없는 콘텐츠 모드: ' + id);
   const questions = (mode === 'demo' ? demoContent : finalContent)[id] ?? [];
+  if (mode === 'final') {
+    for (const question of questions) {
+      const rubric = scoring[id][question.id];
+      question.axis = rubric.axis;
+      for (const option of question.choices) option.score = rubric.scores[option.id];
+    }
+  }
   const intro = mode === 'demo'
     ? '오늘은 ‘' + activity + '’ 활동이야. 수첩에 적힌 ‘' + card + '’부터 찾아보자!'
     : finalIntros[id] ?? '반가워! 함께 ' + name + ' 체험을 시작해 보자.';
@@ -157,13 +215,18 @@ export function validateContent(items = departments) {
     if ((dept.questions.length === 0) !== (dept.status === 'unavailable'))
       throw new Error('문항 수와 상태 불일치: ' + dept.id);
     checkIds(dept.questions, dept.id);
+    if (dept.status === 'final' && new Set(dept.questions.map(q => q.axis)).size !== dept.questions.length)
+      throw new Error('문항별 역량 중복: ' + dept.id);
     for (const q of dept.questions) {
+      if (dept.status === 'final') requireText(q.axis, q.id);
       const path = dept.id + '/' + q.id;
       for (const key of ['course', 'title', 'lesson', 'scene', 'prompt', 'background', 'portrait'])
         requireText(q[key], path + '.' + key);
       if (!Array.isArray(q.choices) || ![2, 3, 4].includes(q.choices.length)) throw new Error('선택지 2~4개 필요: ' + path);
       checkIds(q.choices, path);
       for (const c of q.choices) {
+        if (dept.status === 'final' && (!Number.isInteger(c.score) || c.score < 0 || c.score > 5))
+          throw new Error('보기 점수 오류: ' + path + '/' + c.id);
         for (const key of ['text', 'reaction', 'explanation']) requireText(c[key], path + '/' + c.id + '.' + key);
       }
       if (!q.choices.some(c => c.id === q.recommended)) throw new Error('권장 답 참조 오류: ' + path);

@@ -1,5 +1,5 @@
 import { departments, guide } from './content.js'
-import { quizRates, summary, analysisText, saveCard } from './results.js'
+import { quizRates, summary, fitResult, drawRadar, saveCard } from './results.js'
 import { showEvents, showBooths } from './events.js'
 
 const root = document.querySelector('#app')
@@ -101,10 +101,13 @@ function play(){
 }
 function result(){
   const rows=summary(dept,answers)
+  const fit = dept.status === 'final' && fitResult(dept, answers)
+  const radar = fit ? '<h2>적합도 '+fit.percent+'점</h2><canvas id="radar" aria-hidden="true" width="320" height="320" style="display:block;max-width:100%;height:auto;margin:auto"></canvas><ol>'+fit.axes.map(axis=>'<li>'+escape(axis.label)+' · '+axis.score+'/5점</li>').join('')+'</ol>' : ''
   const chart = dept.status === 'final' ? '<h2>이번 퀴즈 결과</h2>' + quizRates(dept, answers).map(rate =>
-    '<label class="rate">'+rate.label+' '+rate.count+'개 ('+rate.percent+'%) <progress max="100" value="'+rate.percent+'"></progress></label>'
+    '<label class="rate">'+rate.label+'률 '+rate.count+'/'+dept.questions.length+' ('+rate.percent+'%) <progress max="100" value="'+rate.percent+'"></progress></label>'
   ).join('') : ''
-  view('<section class="panel inner"><img class="banner" src="./assets/complete.webp" alt=""><p class="eyebrow">'+status()+'</p><h1>'+escape(nickname)+'님의 체험 기록</h1><p><strong>'+escape(dept.name)+'</strong></p>'+dialog('끝까지 함께해 줘서 고마워! 네가 고른 답을 돌아볼까?')+chart+'<h2>나의 선택 내역</h2><ol class="resultlist">'+rows.map(r=>'<li><strong>'+escape(r.title)+'</strong>'+escape(r.text)+'</li>').join('')+'</ol><p class="feedback">'+escape(analysisText())+'</p><div class="sheet">'+button('save','결과 이미지 저장',true)+button('again','다시 체험')+button('other','다른 학과 선택')+button('booth','직접 상담해 보기')+'</div><div id="notice" role="status"></div></section>')
+  view('<section class="panel inner"><img class="banner" src="./assets/complete.webp" alt=""><p class="eyebrow">'+status()+'</p><h1>'+escape(nickname)+'님의 체험 기록</h1><p><strong>'+escape(dept.name)+'</strong></p>'+dialog('끝까지 함께해 줘서 고마워! 네가 고른 답을 돌아볼까?')+radar+chart+'<h2>나의 선택 내역</h2><ol class="resultlist">'+rows.map(r=>'<li><strong>'+escape(r.title)+'</strong>'+escape(r.text)+'</li>').join('')+'</ol><div class="sheet">'+button('save','결과 이미지 저장',true)+button('again','다시 체험')+button('other','다른 학과 선택')+button('booth','직접 상담해 보기')+'</div><div id="notice" role="status"></div></section>')
+  if (fit) drawRadar(document.querySelector('#radar').getContext('2d'), fit.axes, 0, 0, 320)
   on('again',restart);on('other',selectDept);on('booth',()=>showBooths(root,dept,result,answers))
   on('save',async e=>{
     const btn=e.currentTarget,notice=document.querySelector('#notice')

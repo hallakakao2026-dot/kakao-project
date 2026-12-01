@@ -16,8 +16,55 @@ export function quizRates(dept, answers) {
   ]
 }
 
-export function analysisText() {
-  return '성향 분석 기준 준비 중'
+export function fitResult(dept, answers) {
+  const axes = dept.questions.map(q => ({
+    label: q.axis,
+    score: q.choices.find(c => c.id === answers[q.id]).score,
+  }))
+  const points = axes.reduce((sum, axis) => sum + axis.score, 0)
+  return { axes, percent: 100 * points / (axes.length * 5) }
+}
+
+export function drawRadar(ctx, axes, x, y, size) {
+  ctx.save()
+  ctx.translate(x + size / 2, y + size / 2)
+  const radius = size * 0.39
+  function point(i, scale) {
+    const angle = i * Math.PI * 2 / axes.length - Math.PI / 2
+    return [Math.cos(angle) * radius * scale, Math.sin(angle) * radius * scale]
+  }
+  function polygon(values) {
+    ctx.beginPath()
+    values.forEach((value, i) => {
+      const [px, py] = point(i, value)
+      if (i) ctx.lineTo(px, py)
+      else ctx.moveTo(px, py)
+    })
+    ctx.closePath()
+  }
+  ctx.strokeStyle = '#9bbbe1'
+  for (let level = 1; level <= 5; level++) {
+    polygon(axes.map(() => level / 5))
+    ctx.stroke()
+  }
+  axes.forEach((axis, i) => {
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.lineTo(...point(i, 1))
+    ctx.stroke()
+    ctx.font = 'bold 18px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#183966'
+    ctx.fillText(String(i + 1), ...point(i, 1.16))
+  })
+  polygon(axes.map(axis => axis.score / 5))
+  ctx.fillStyle = 'rgba(39,112,210,.28)'
+  ctx.fill()
+  ctx.strokeStyle = '#205daf'
+  ctx.lineWidth = 3
+  ctx.stroke()
+  ctx.restore()
 }
 
 const fontStack = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'
@@ -68,9 +115,15 @@ export async function saveCard(nickname, dept, answers) {
   if (dept.status === 'demo') addText('시연용 임시 콘텐츠', { size: 19, color: '#2455a8' })
   y += 24
   const dividerY = y - 11
+  let radarY
   if (dept.status === 'final') {
+    const fit = fitResult(dept, answers)
+    addText('적합도 '+fit.percent+'점', {size: 28, bold: true})
+    radarY = y
+    y += 300
+    fit.axes.forEach((axis, i) => addText((i+1)+'. '+axis.label+'  '+axis.score+'/5', {size: 21}))
     for (const rate of quizRates(dept, answers)) {
-      addText(rate.label + ' ' + rate.count + '개 (' + rate.percent + '%)', { size: 22, bold: true })
+      addText(rate.label + '률 ' + rate.count + '/' + dept.questions.length + ' (' + rate.percent + '%)', { size: 22, bold: true })
     }
   }
   addText('나의 선택 내역', { size: 24, bold: true, gap: 10 })
@@ -78,7 +131,7 @@ export async function saveCard(nickname, dept, answers) {
     addText(String(i + 1).padStart(2, '0') + '   ' + title, { size: 19, bold: true, color: '#2455a8' })
     addText(text, { size: 23, gap: 14 })
   })
-  addText(analysisText(), { size: 19, color: '#435875' })
+
   canvas.width = cardWidth
   canvas.height = y + 49
   context.fillStyle = '#e2f2ff'
@@ -90,6 +143,7 @@ export async function saveCard(nickname, dept, answers) {
   context.drawImage(banner, 22, 22, cardWidth - 44, bannerHeight)
   context.fillStyle = '#c6e2ff'
   context.fillRect(pad, dividerY, cardWidth - 2 * pad, 3)
+  if (radarY !== undefined) drawRadar(context, fitResult(dept, answers).axes, 210, radarY, 300)
   context.textBaseline = 'top'
   for (const block of blocks) {
     context.fillStyle = block.color
