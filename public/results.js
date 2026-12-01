@@ -77,8 +77,11 @@ export async function saveCard(nickname, dept, answers, news) {
       y += 14
       addText(label, {size: 20, bold: true, color: '#2455a8'})
       addText(text, {size: 28, bold: true})
-      panels.push({top, image, imageY: y, color})
-      y += 84
+      const scale = Math.min((cardWidth - 2 * pad) * 0.92 / image.width, 260 / image.height)
+      const width = image.width * scale
+      const height = image.height * scale
+      panels.push({top, image, imageY: y, color, width, height})
+      y += height + 24
     }
   }
   if (dept.status === 'final') {
@@ -105,9 +108,8 @@ export async function saveCard(nickname, dept, answers, news) {
   context.fillRect(pad, dividerY, cardWidth - 2 * pad, 3)
   for (const panel of panels) {
     context.fillStyle = panel.color
-    context.fillRect(pad-12, panel.top, cardWidth-2*pad+24, panel.imageY-panel.top+76)
-    const scale = Math.min(160/panel.image.width, 66/panel.image.height)
-    context.drawImage(panel.image, pad, panel.imageY, panel.image.width*scale, panel.image.height*scale)
+    context.fillRect(pad-12, panel.top, cardWidth-2*pad+24, panel.imageY-panel.top+panel.height+16)
+    context.drawImage(panel.image, (cardWidth-panel.width)/2, panel.imageY, panel.width, panel.height)
   }
   context.textBaseline = 'top'
   for (const block of blocks) {
