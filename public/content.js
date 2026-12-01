@@ -83,6 +83,8 @@ const scoring = {
     combine: { axis: '융합 사고', scores: { a: 5, b: 0, c: 1 } },
     plan: { axis: '학습 설계', scores: { a: 5, b: 0, c: 1 } },
     mentor: { axis: '조언 활용', scores: { a: 5, b: 0, c: 2 } },
+    double: { axis: '전공 제도 이해', scores: { a: 5, b: 0, c: 1 } },
+    micro: { axis: '소단위 과정 이해', scores: { a: 1, b: 5, c: 0 } },
   },
   'police': {
     festival: { axis: '인력 배치', scores: { a: 1, b: 5, c: 0 } },

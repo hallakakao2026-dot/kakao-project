@@ -118,7 +118,7 @@ export async function saveCard(nickname, dept, answers) {
   let radarY
   if (dept.status === 'final') {
     const fit = fitResult(dept, answers)
-    addText('적합도 '+fit.percent+'점', {size: 28, bold: true})
+    addText('적합도 '+fit.percent.toLocaleString('ko-KR', {maximumFractionDigits: 1})+'점', {size: 28, bold: true})
     radarY = y
     y += 300
     fit.axes.forEach((axis, i) => addText((i+1)+'. '+axis.label+'  '+axis.score+'/5', {size: 21}))

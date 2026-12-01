@@ -102,7 +102,7 @@ function play(){
 function result(){
   const rows=summary(dept,answers)
   const fit = dept.status === 'final' && fitResult(dept, answers)
-  const radar = fit ? '<h2>적합도 '+fit.percent+'점</h2><canvas id="radar" aria-hidden="true" width="320" height="320" style="display:block;max-width:100%;height:auto;margin:auto"></canvas><ol>'+fit.axes.map(axis=>'<li>'+escape(axis.label)+' · '+axis.score+'/5점</li>').join('')+'</ol>' : ''
+  const radar = fit ? '<h2>적합도 '+fit.percent.toLocaleString('ko-KR', {maximumFractionDigits: 1})+'점</h2><canvas id="radar" aria-hidden="true" width="320" height="320" style="display:block;max-width:100%;height:auto;margin:auto"></canvas><ol>'+fit.axes.map(axis=>'<li>'+escape(axis.label)+' · '+axis.score+'/5점</li>').join('')+'</ol>' : ''
   const chart = dept.status === 'final' ? '<h2>이번 퀴즈 결과</h2>' + quizRates(dept, answers).map(rate =>
     '<label class="rate">'+rate.label+'률 '+rate.count+'/'+dept.questions.length+' ('+rate.percent+'%) <progress max="100" value="'+rate.percent+'"></progress></label>'
   ).join('') : ''
