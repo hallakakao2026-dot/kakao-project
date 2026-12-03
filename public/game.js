@@ -2,7 +2,7 @@ import { screen } from './navigation.js'
 import { departments, guide } from './content.js'
 import { quizRates, summary, saveCard } from './results.js'
 import { newsOptions } from './news.js'
-import { showEvents, showBooths } from './events.js'
+import { showEvents, showBooths, availableBoothEvents } from './events.js'
 
 const root = document.querySelector('#app')
 let nickname = '', dept, index = 0, answers = {}, png
@@ -121,6 +121,9 @@ function chooseActivity() {
 function resultLevel() {
   return 4 + dept.questions.length + (selectedNews ? 1 + newsPage : 0)
 }
+function boothAction(id, label, primary = false) {
+  return availableBoothEvents(dept).length ? button(id, label, primary) : '<p>상담 부스는 추후 업데이트 예정이에요.</p>'
+}
 function openBooth() {
   screen(resultLevel() + 1, openBooth)
   showBooths(root,dept,result,answers)
@@ -129,10 +132,11 @@ function renderNews() {
   const slot = document.querySelector('#news')
   const second = newsPage === 1
   slot.className = 'news-card' + (second ? ' consultation' : '')
-  slot.innerHTML = '<div class="topline"><strong>'+(second?'선배에게 물어볼 질문':'내가 해보고 싶은 활동')+'</strong><span>'+(second?'02':'01')+' / 02</span></div><h2>'+escape(second?selectedNews.question:selectedNews.activity)+'</h2><img alt="" src="'+escape(second?selectedNews.consultImage:selectedNews.image)+'"><div class="nav">'+(second?button('previousCard','이전 카드')+button('newsBooth','상담 부스 보기',true):button('nextCard','다음 카드 →',true))+'</div>'
+  slot.innerHTML = '<div class="topline"><strong>'+(second?'선배에게 물어볼 질문':'내가 해보고 싶은 활동')+'</strong><span>'+(second?'02':'01')+' / 02</span></div><h2>'+escape(second?selectedNews.question:selectedNews.activity)+'</h2><img alt="" src="'+escape(second?selectedNews.consultImage:selectedNews.image)+'"><div class="nav">'+(second?button('previousCard','이전 카드')+boothAction('newsBooth','상담 부스 보기',true):button('nextCard','다음 카드 →',true))+button('reselect','활동 다시 고르기')+'</div>'
+  on('reselect',chooseActivity)
   if (second) {
     on('previousCard',()=>{newsPage=0;screen(resultLevel(),()=>{newsPage=0;result()});renderNews();document.querySelector('#nextCard').focus()})
-    on('newsBooth',openBooth)
+    if (document.getElementById('newsBooth')) on('newsBooth',openBooth)
   } else on('nextCard',()=>{newsPage=1;screen(resultLevel(),()=>{newsPage=1;result()});renderNews();document.querySelector('#previousCard').focus()})
 }
 function result(){
@@ -142,9 +146,10 @@ function result(){
   const chart = dept.status === 'final' ? '<h2>이번 퀴즈 결과</h2>' + quizRates(dept, answers).map(rate =>
     '<label class="rate">'+rate.label+'률 '+rate.count+'/'+dept.questions.length+' ('+rate.percent+'%) <progress max="100" value="'+rate.percent+'"></progress></label>'
   ).join('') : ''
-  view('<section class="panel inner"><img class="banner" src="./assets/complete.webp" alt=""><p class="eyebrow">'+status()+'</p><h1>'+escape(nickname)+'님의 체험 기록</h1><p><strong>'+escape(dept.name)+'</strong></p>'+dialog('끝까지 함께해 줘서 고마워! 네가 고른 답을 돌아볼까?')+(selectedNews?'<section id="news" aria-label="체험 카드뉴스"></section>':'')+chart+'<h2>나의 선택 내역</h2><ol class="resultlist">'+rows.map(r=>'<li><strong>'+escape(r.title)+'</strong>'+escape(r.text)+'</li>').join('')+'</ol><div class="sheet">'+button('save','결과 이미지 저장',true)+button('again','다시 체험')+button('other','다른 학과 선택')+button('booth','직접 상담해 보기')+'</div><div id="notice" role="status"></div></section>')
+  view('<section class="panel inner"><img class="banner" src="./assets/complete.webp" alt=""><p class="eyebrow">'+status()+'</p><h1>'+escape(nickname)+'님의 체험 기록</h1><p><strong>'+escape(dept.name)+'</strong></p>'+dialog('끝까지 함께해 줘서 고마워! 네가 고른 답을 돌아볼까?')+(selectedNews?'<section id="news" aria-label="체험 카드뉴스"></section>':'')+chart+'<h2>나의 선택 내역</h2><ol class="resultlist">'+rows.map(r=>'<li><strong>'+escape(r.title)+'</strong>'+escape(r.text)+'</li>').join('')+'</ol><div class="sheet">'+button('save','결과 이미지 저장',true)+button('again','다시 체험')+button('other','다른 학과 선택')+boothAction('booth','직접 상담해 보기')+'</div><div id="notice" role="status"></div></section>')
   if (selectedNews) renderNews()
-  on('again',restart);on('other',selectDept);on('booth',openBooth)
+  on('again',restart);on('other',selectDept)
+  if (document.getElementById('booth')) on('booth',openBooth)
   on('save',async e=>{
     const btn=e.currentTarget,notice=document.querySelector('#notice')
     btn.disabled=true;notice.textContent='이미지 저장 중…'

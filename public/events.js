@@ -114,11 +114,15 @@ export function showEvents(root, back) {
   showList();
 }
 
+export function availableBoothEvents(dept) {
+  return events.filter(item => booths.some(booth => booth.departmentId === dept.id && booth.eventId === item.id)).sort(byDate);
+}
+
 export function showBooths(root, dept, back, answers = {}) {
   const body = page(root, '학과 상담 부스 안내', '체험 결과로', back);
   body.append(element('h2', dept.name));
   const related = booths.filter(booth => booth.departmentId === dept.id);
-  const available = [...events].filter(item => related.some(booth => booth.eventId === item.id)).sort(byDate);
+  const available = availableBoothEvents(dept);
   if (!available.length) {
     body.append(element('p', '현재 공개된 상담 부스 정보가 없습니다.', 'event-empty'));
     return;
