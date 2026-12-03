@@ -1,15 +1,15 @@
 import { quizzes } from './department-quizzes.mjs';
-// Display names are planning labels. IDs are stable references used in answers and booths.
+// Display names follow the university department list. IDs are stable references used in answers and booths.
 export const CONTENT_VERSION = 'campus-quiz-2';
 export const guide = { name: '지우', portrait: './assets/jiwoo.png' };
 
 const catalog = [
   ['welfare', '사회복지학과', '이웃의 이야기', '마을 이야기 카드'],
-  ['open-major', '자유전공학과', '관심 분야 탐색', '관심 분야 카드'],
+  ['open-major', '자유전공학부', '관심 분야 탐색', '관심 분야 카드'],
   ['police', '경찰행정학과', '기록 속 단서', '관찰 기록 카드'],
-  ['mobility', '미래모빌리티', '이동의 아이디어', '이동 장면 카드'],
-  ['infrastructure', '도시인프라', '동네 공간 관찰', '동네 풍경 카드'],
-  ['tourism', '문화관광', '작은 여행 기획', '여행 장면 카드'],
+  ['mobility', '미래모빌리티공학과', '이동의 아이디어', '이동 장면 카드'],
+  ['infrastructure', '도시인프라공학과', '동네 공간 관찰', '동네 풍경 카드'],
+  ['tourism', '문화관광경영학과', '작은 여행 기획', '여행 장면 카드'],
   ['fire-safety', '소방안전학과', '안전 전시 둘러보기', '전시 장면 카드'],
   ['rail', '철도운전시스템학과', '철도 풍경 탐색', '철도 풍경 카드'],
 ];
