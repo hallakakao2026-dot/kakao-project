@@ -1,4 +1,5 @@
 import { quizzes } from './department-quizzes.mjs';
+import { applyScenario } from './preview-content.js';
 // Display names follow the university department list. IDs are stable references used in answers and booths.
 export const CONTENT_VERSION = 'campus-quiz-2';
 export const guide = { name: '지우', portrait: './assets/jiwoo.png' };
@@ -194,7 +195,8 @@ export const contentMode = Object.fromEntries(catalog.map(([id]) => [id, 'final'
 export const departments = catalog.map(([id, name, activity, card]) => {
   const mode = contentMode[id];
   if (!['demo', 'final'].includes(mode)) throw new Error('알 수 없는 콘텐츠 모드: ' + id);
-  const questions = (mode === 'demo' ? demoContent : finalContent)[id] ?? [];
+  const source = (mode === 'demo' ? demoContent : finalContent)[id] ?? [];
+  const questions = mode === 'final' ? source.map(question => applyScenario(id, question)) : source;
   if (mode === 'final') {
     for (const question of questions) {
       const rubric = scoring[id][question.id];

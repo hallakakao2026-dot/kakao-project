@@ -59,3 +59,17 @@
 .news-card h2 { margin: 1.25rem auto .8rem; text-align: center; word-break: keep-all; }
 .news-card img { display: block; width: 92%; height: clamp(150px, 44vw, 280px); object-fit: contain; margin: auto; }
 button[id^="activity"] { display: block; width: 100%; margin: .7rem 0; }
+
+/* Youth playtest: scan departments and understand what to do next. */
+.cover-menu .cover-scope { color: #395e91; font-size: .94rem; font-weight: 650; }
+.dept-group { margin-top: 1.5rem; }
+.dept-group h2 { font-size: 1.13rem; color: #254d81; }
+.dept-group .grid { margin-top: .6rem; }
+.dept-group .dept { min-width: 0; }
+.dept-group .dept-icon { flex: none; }
+.dept-group .dept small { display: block; font-size: .86rem; font-weight: 550; line-height: 1.45; margin-top: .22rem; color: #395574; }
+.practice-figure { margin: 0; background: #edf5ff; }
+.practice-illustration { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.practice-figure figcaption { padding: .45rem 1rem; color: #334e74; font-size: .83rem; }
+.flow-note { color: #314f73; font-size: .94rem; margin: .85rem 0; }
+#app .activity-list { display: grid; gap: .55rem; }

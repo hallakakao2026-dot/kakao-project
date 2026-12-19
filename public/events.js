@@ -69,6 +69,10 @@ export function showEvents(root, back) {
   function showList() {
     screen(1, showList);
     const body = page(root, '오프라인 체험 일정', '시작 화면으로', back);
+    if (!available.length) {
+      body.append(element('p', '현재 이 게임에 등록된 오프라인 체험 일정은 없어요.', 'event-empty'));
+      return;
+    }
     const label = element('label', '행사 월');
     const filter = element('select');
     filter.append(new Option('전체 월', ''));
