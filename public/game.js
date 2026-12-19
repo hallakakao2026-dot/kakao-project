@@ -130,7 +130,7 @@ function resultLevel() {
   return 4 + dept.questions.length + (selectedNews ? 1 + newsPage : 0)
 }
 function boothAction(id, label, primary = false) {
-  return availableBoothEvents(dept).length ? button(id, label, primary) : '<p>상담 부스는 추후 업데이트 예정이에요.</p>'
+  return availableBoothEvents(dept).length ? button(id, label, primary) : ''
 }
 function openBooth() {
   screen(resultLevel() + 1, openBooth)
