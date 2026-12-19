@@ -69,14 +69,7 @@ button[id^="activity"] { display: block; width: 100%; margin: .7rem 0; }
 .dept-group .dept-icon { flex: none; }
 .dept-group .dept small { display: block; font-size: .86rem; font-weight: 550; line-height: 1.45; margin-top: .22rem; color: #395574; }
 .practice-figure { margin: 0; background: #edf5ff; }
-.practice-photo { display: block; width: 100%; aspect-ratio: 1.85; max-height: 360px; object-fit: cover; }
+.practice-illustration { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .practice-figure figcaption { padding: .45rem 1rem; color: #334e74; font-size: .83rem; }
 .flow-note { color: #314f73; font-size: .94rem; margin: .85rem 0; }
 #app .activity-list { display: grid; gap: .55rem; }
-.practice-photo { aspect-ratio: 4/3; object-position: center 54%; }
-@media (min-width: 681px) {
-  .practice-intro { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
-  .practice-intro .windowbar { grid-column: 1 / -1; }
-  .practice-figure { align-self: stretch; }
-  .practice-photo { aspect-ratio: 3/4; max-height: 405px; }
-}

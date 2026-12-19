@@ -69,7 +69,7 @@ function restart() {
 const status=()=>dept.status==='demo'?'시연용 임시 콘텐츠':'학과 체험'
 function intro(){
   screen(3, intro)
-  view('<section class="window inner practice-intro"><div class="windowbar">'+status()+'</div><figure class="practice-figure"><img class="practice-photo" src="./assets/practice-'+escape(dept.id)+'.webp" alt="'+escape(departmentDetails[dept.id][1])+'"><figcaption>AI로 만든 실습 예시 이미지 · 실제 한라대학교 실습 사진이 아니에요.</figcaption></figure><div class="panelbody"><h1>'+escape(dept.name)+'</h1>'+dialog(dept.intro,dept.portrait)+'<div class="nav">'+button('back','이전')+button('go','체험 시작',true)+'</div></div></section>')
+  view('<section class="window inner"><div class="windowbar">'+status()+'</div><figure class="practice-figure"><img class="practice-illustration" src="./assets/practice-'+escape(dept.id)+'.webp" alt="'+escape(departmentDetails[dept.id][1])+'"><figcaption>AI로 그린 가상의 전공 체험 장면이에요.</figcaption></figure><div class="panelbody"><h1>'+escape(dept.name)+'</h1>'+dialog(dept.intro,dept.portrait)+'<div class="nav">'+button('back','이전')+button('go','체험 시작',true)+'</div></div></section>')
   on('back',selectDept);on('go',()=>{index=0;play()})
 }
 function play(){
