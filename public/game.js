@@ -4,6 +4,8 @@ import { quizRates, summary, saveCard } from './results.js'
 import { newsOptions } from './news.js'
 import { showEvents, showBooths, availableBoothEvents } from './events.js'
 
+import { departmentGroups, departmentDetails, cardNextStep, quizPurpose } from './preview-content.js'
+
 const root = document.querySelector('#app')
 let nickname = '', dept, index = 0, answers = {}, png
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -22,7 +24,7 @@ function button(id,label,primary=false) {
 const on = (id,fn) => document.getElementById(id).onclick = fn
 function home() {
   screen(0, home)
-  view('<section class="window cover"><h1 class="cover-title"><img src="./assets/cover.webp" alt="한라 학과 체험"></h1><div class="cover-menu"><p>선배 지우와 함께 한라대 학과를 체험해요!</p><div class="actions">'+button('start','체험 시작 '+icon('play'),true)+button('events',icon('calendar')+'오프라인 체험 일정')+'</div></div></section>')
+  view('<section class="window cover"><h1 class="cover-title"><img src="./assets/cover.webp" alt="한라 학과 체험"></h1><div class="cover-menu"><p>선배 지우와 함께 한라대 학과를 체험해요!</p><p class="cover-scope">이 게임에서는 한라대학교 8개 학과를 체험할 수 있어요.</p><div class="actions">'+button('start','체험 시작 '+icon('play'),true)+button('events',icon('calendar')+'오프라인 체험 일정')+'</div></div></section>')
   on('start',namePage); on('events',()=>showEvents(root,home))
 }
 function dialog(line,portrait=guide.portrait) {
@@ -36,7 +38,13 @@ function namePage() {
 }
 function selectDept(){
   screen(2, selectDept)
-  view('<section class="panel inner"><img class="banner" src="./assets/paths.webp" alt=""><h1>학과 선택</h1><p>'+escape(nickname)+'님, 어떤 학과를 체험해 볼까요?</p><div class="grid">'+departments.map(d=>'<button class="dept" data-id="'+escape(d.id)+'" '+(d.status==='unavailable'?'disabled':'')+'><img class="dept-icon" src="'+escape(d.icon)+'" alt="">'+escape(d.name)+(d.status==='unavailable'?' · 콘텐츠 준비 중':'')+'</button>').join('')+'</div><div class="nav">'+button('back','이전')+'</div></section>')
+  const groups = departmentGroups.map(group =>
+    '<section class="dept-group"><h2>'+escape(group.label)+'</h2><div class="grid">'+group.ids.map(id => {
+      const d = departments.find(item => item.id === id)
+      return '<button class="dept" data-id="'+escape(d.id)+'" '+(d.status==='unavailable'?'disabled':'')+'><img class="dept-icon" src="'+escape(d.icon)+'" alt=""><span><strong>'+escape(d.name)+'</strong><small>'+escape(departmentDetails[id][0])+'</small></span></button>'
+    }).join('')+'</div></section>'
+  ).join('')
+  view('<section class="panel inner"><img class="banner" src="./assets/paths.webp" alt=""><h1>학과 선택</h1><p>'+escape(nickname)+'님, 어떤 학과를 체험해 볼까요?</p>'+groups+'<div class="nav">'+button('back','이전')+'</div></section>')
   root.querySelectorAll('.dept').forEach(b=>b.onclick=()=>{dept=departments.find(d=>d.id===b.dataset.id);restart()});on('back',namePage)
 }
 let roundChoices = []
@@ -61,7 +69,7 @@ function restart() {
 const status=()=>dept.status==='demo'?'시연용 임시 콘텐츠':'학과 체험'
 function intro(){
   screen(3, intro)
-  view('<section class="window inner"><div class="windowbar">'+status()+'</div><img class="scene" src="'+escape(dept.background)+'" alt="가상 캠퍼스"><div class="panelbody"><h1>'+escape(dept.name)+'</h1>'+dialog(dept.intro,dept.portrait)+'<div class="nav">'+button('back','이전')+button('go','체험 시작',true)+'</div></div></section>')
+  view('<section class="window inner practice-intro"><div class="windowbar">'+status()+'</div><figure class="practice-figure"><img class="practice-photo" src="./assets/practice-'+escape(dept.id)+'.webp" alt="'+escape(departmentDetails[dept.id][1])+'"><figcaption>AI로 만든 실습 예시 이미지 · 실제 한라대학교 실습 사진이 아니에요.</figcaption></figure><div class="panelbody"><h1>'+escape(dept.name)+'</h1>'+dialog(dept.intro,dept.portrait)+'<div class="nav">'+button('back','이전')+button('go','체험 시작',true)+'</div></div></section>')
   on('back',selectDept);on('go',()=>{index=0;play()})
 }
 function play(){
@@ -114,7 +122,7 @@ function chooseActivity() {
   const options = newsOptions(dept)
   if (!options.length) return result()
   screen(4 + dept.questions.length, chooseActivity)
-  view('<section class="panel inner"><p>'+escape(dept.name)+'</p><h1>어떤 활동을 해보고 싶어?</h1>'+options.map((item,i)=>button('activity'+i,escape(item.activity))).join('')+'</section>')
+  view('<section class="panel inner"><p>'+escape(dept.name)+'</p><h1>어떤 활동을 해보고 싶어?</h1><p class="flow-note">나중에 해보고 싶은 활동을 골라요. 여기서 고르는 건 실제 체험 신청이 아니에요.</p><div class="activity-list">'+options.map((item,i)=>button('activity'+i,escape(item.activity))).join('')+'</div></section>')
   options.forEach((item,i)=>on('activity'+i,()=>{selectedNews=item;newsPage=0;result()}))
 }
 
@@ -132,7 +140,7 @@ function renderNews() {
   const slot = document.querySelector('#news')
   const second = newsPage === 1
   slot.className = 'news-card' + (second ? ' consultation' : '')
-  slot.innerHTML = '<div class="topline"><strong>'+(second?'선배에게 물어볼 질문':'내가 해보고 싶은 활동')+'</strong><span>'+(second?'02':'01')+' / 02</span></div><h2>'+escape(second?selectedNews.question:selectedNews.activity)+'</h2><img alt="" src="'+escape(second?selectedNews.consultImage:selectedNews.image)+'"><div class="nav">'+(second?button('previousCard','이전 카드')+boothAction('newsBooth','상담 부스 보기',true):button('nextCard','다음 카드 →',true))+button('reselect','활동 다시 고르기')+'</div>'
+  slot.innerHTML = '<div class="topline"><strong>'+(second?'선배에게 물어볼 질문':'내가 해보고 싶은 활동')+'</strong><span>'+(second?'02':'01')+' / 02</span></div><h2>'+escape(second?selectedNews.question:selectedNews.activity)+'</h2><img alt="" src="'+escape(second?selectedNews.consultImage:selectedNews.image)+'">'+(second?'<p class="flow-note">'+escape(cardNextStep)+'</p>':'')+'<div class="nav">'+(second?button('previousCard','이전 카드')+boothAction('newsBooth','상담 부스 보기',true):button('nextCard','선배에게 물어볼 질문 보기',true))+button('reselect','활동 다시 고르기')+'</div>'
   on('reselect',chooseActivity)
   if (second) {
     on('previousCard',()=>{newsPage=0;screen(resultLevel(),()=>{newsPage=0;result()});renderNews();document.querySelector('#nextCard').focus()})
@@ -143,7 +151,7 @@ function result(){
   const card = newsPage
   screen(resultLevel(), () => { newsPage = card; result() })
   const rows=summary(dept,answers)
-  const chart = dept.status === 'final' ? '<h2>이번 퀴즈 결과</h2>' + quizRates(dept, answers).map(rate =>
+  const chart = dept.status === 'final' ? '<h2>이번 퀴즈 결과</h2><p class="flow-note">'+escape(quizPurpose)+'</p>' + quizRates(dept, answers).map(rate =>
     '<label class="rate">'+rate.label+'률 '+rate.count+'/'+dept.questions.length+' ('+rate.percent+'%) <progress max="100" value="'+rate.percent+'"></progress></label>'
   ).join('') : ''
   view('<section class="panel inner"><img class="banner" src="./assets/complete.webp" alt=""><p class="eyebrow">'+status()+'</p><h1>'+escape(nickname)+'님의 체험 기록</h1><p><strong>'+escape(dept.name)+'</strong></p>'+dialog('끝까지 함께해 줘서 고마워! 네가 고른 답을 돌아볼까?')+(selectedNews?'<section id="news" aria-label="체험 카드뉴스"></section>':'')+chart+'<h2>나의 선택 내역</h2><ol class="resultlist">'+rows.map(r=>'<li><strong>'+escape(r.title)+'</strong>'+escape(r.text)+'</li>').join('')+'</ol><div class="sheet">'+button('save','결과 이미지 저장',true)+button('again','다시 체험')+button('other','다른 학과 선택')+boothAction('booth','직접 상담해 보기')+'</div><div id="notice" role="status"></div></section>')

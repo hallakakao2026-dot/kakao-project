@@ -1,3 +1,5 @@
+import { cardNextStep, quizPurpose } from './preview-content.js'
+
 // All result views use the current questions and resolve stable choice IDs.
 export function summary(dept, answers) {
   return dept.questions.flatMap(question => {
@@ -66,9 +68,9 @@ export async function saveCard(nickname, dept, answers, news) {
   const dividerY = y - 11
   const panels = []
   if (news) {
-    for (const [label, text, src, color] of [
+    for (const [label, text, src, color, note] of [
       ['01 / 02   내가 해보고 싶은 활동', news.activity, news.image, '#edf6ff'],
-      ['02 / 02   선배에게 물어볼 질문', news.question, news.consultImage, '#fff6dc'],
+      ['02 / 02   선배에게 물어볼 질문', news.question, news.consultImage, '#fff6dc', cardNextStep],
     ]) {
       const image = new Image()
       image.src = src
@@ -80,11 +82,15 @@ export async function saveCard(nickname, dept, answers, news) {
       const scale = Math.min((cardWidth - 2 * pad) * 0.92 / image.width, 260 / image.height)
       const width = image.width * scale
       const height = image.height * scale
-      panels.push({top, image, imageY: y, color, width, height})
-      y += height + 24
+      const imageY = y
+      y += height + 8
+      if (note) addText(note, {size: 20, color: '#395e91'})
+      panels.push({top, image, imageY, color, width, height, bottom: y + 8})
+      y += 16
     }
   }
   if (dept.status === 'final') {
+    addText(quizPurpose, {size: 20, color: '#395e91', gap: 6})
     for (const rate of quizRates(dept, answers)) {
       addText(rate.label + '률 ' + rate.count + '/' + dept.questions.length + ' (' + rate.percent + '%)', { size: 22, bold: true })
     }
@@ -108,7 +114,7 @@ export async function saveCard(nickname, dept, answers, news) {
   context.fillRect(pad, dividerY, cardWidth - 2 * pad, 3)
   for (const panel of panels) {
     context.fillStyle = panel.color
-    context.fillRect(pad-12, panel.top, cardWidth-2*pad+24, panel.imageY-panel.top+panel.height+16)
+    context.fillRect(pad-12, panel.top, cardWidth-2*pad+24, panel.bottom-panel.top)
     context.drawImage(panel.image, (cardWidth-panel.width)/2, panel.imageY, panel.width, panel.height)
   }
   context.textBaseline = 'top'
