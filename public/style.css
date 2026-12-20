@@ -12,10 +12,42 @@
   margin-block: 0.8rem;
   font-weight: 600;
 }
-.play small {
-  display: block;
-  font-size: 1.125rem;
-  line-height: 1.6;
+.quiz-department {
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.35;
+}
+
+.play .topic-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .15rem .45rem;
+  margin: -3px 0 9px;
+  padding: 4px 0;
+  color: #192e53;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.topic-note::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: #ffcf32;
+  border: 1px solid #a36a12;
+  box-shadow: 1px 1px #d29a36;
+}
+.topic-note__label {
+  color: #425b7a;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.topic-note__name {
+  min-width: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .play {
